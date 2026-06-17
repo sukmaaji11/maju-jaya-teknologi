@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum Gelar {
+  D3
+  S1
+  S2
+}
+
+enum StatusHadir {
+  hadir
+  alpa
+}
+
+model Jabatan {
+  id_jabatan Int @id @default(autoincrement())
+  nama_jabatan String
+  gaji_pokok Decimal @db.Decimal(12,2)
+  pegawai Pegawai[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Pegawai {
+  id_pegawai Int @id @default(autoincrement())
+  nama String
+  email String @unique
+  password String
+  role Role
+  gelar Gelar
+  id_jabatan Int
+  jabatan Jabatan @relation(fields:[id_jabatan], references:[id_jabatan])
+  presensi Presensi[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Presensi {
+  id_presensi Int @id @default(autoincrement())
+  id_pegawai Int
+  tanggal DateTime @db.Date
+  status_hadir StatusHadir
+  jam_masuk String?
+  jam_keluar String?
+  jam_masuk_normal String @default("09:00:00")
+  jam_keluar_normal String @default("17:00:00")
+  terlambat_menit Int @default(0)
+  lembur_menit Int @default(0)
+  pegawai Pegawai @relation(fields:[id_pegawai], references:[id_pegawai])
+}
